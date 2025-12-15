@@ -1,0 +1,40 @@
+name: Maven Build Template
+
+on:
+  workflow_call:
+    inputs:
+      java_version:
+        description: "Java version"
+        required: false
+        type: string
+        default: "21"
+
+      maven_goals:
+        description: "Maven goals"
+        required: false
+        type: string
+        default: "clean package"
+
+      pom_file:
+        description: "Path to pom.xml"
+        required: false
+        type: string
+        default: "pom.xml"
+
+jobs:
+  maven-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java_version }}
+          cache: maven
+
+      - name: Build with Maven
+        run: mvn -B ${{ inputs.maven_goals }} --file ${{ inputs.pom_file }}
